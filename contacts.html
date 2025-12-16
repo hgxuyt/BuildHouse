@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты - Дом Мечты</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link rel="stylesheet" href="styles/contacts.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>Дом Мечты</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="catalog.html" class="nav-link">Каталог</a></li>
+                <li class="nav-item"><a href="builder.html" class="nav-link">Конструктор</a></li>
+                <li class="nav-item"><a href="contacts.html" class="nav-link active">Контакты</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="contacts-hero">
+        <div class="container">
+            <h1 class="animate-fade-in">Свяжитесь с нами</h1>
+            <p class="animate-fade-in-delay">Мы готовы ответить на все ваши вопросы</p>
+        </div>
+    </section>
+
+    <section class="contacts-content">
+        <div class="container">
+            <div class="contacts-grid">
+                <div class="contact-info animate-slide-up">
+                    <h2>Контактная информация</h2>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <h3>Телефон</h3>
+                            <p>+7 (963) 960-38-46</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div>
+                            <h3>Email</h3>
+                            <p>info@dommechti.ru</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <h3>Адрес</h3>
+                            <p>г. Москва, ул. Строителей, 15</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">🕒</div>
+                        <div>
+                            <h3>Время работы</h3>
+                            <p>Пн-Пт: 9:00-18:00</p>
+                            <p>Сб-Вс: 10:00-16:00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form animate-slide-up-delay">
+                    <h2>Оставьте заявку</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Имя</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Телефон</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Сообщение</label>
+                            <textarea id="message" name="message" rows="5" placeholder="Расскажите о вашем проекте..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+
+           
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Дом Мечты</h3>
+                    <p>Создаем дома, в которые хочется возвращаться</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>+7 (963) 960-38-36</p>
+                    <p>info@dommechti.ru</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Адрес</h4>
+                    <p>г. Москва, ул. Строителей, 15</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        message: document.getElementById('message').value,
+        date: new Date().toLocaleString('ru-RU'),
+        page: 'Контакты'
+    };
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Отправка...';
+    submitBtn.disabled = true;
+
+    try {
+        await sendToTelegram(formData);
+        
+        showNotification('✅ Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.', 'success');
+        this.reset();
+    } catch (error) {
+        console.error('Ошибка отправки:', error);
+        showNotification('❌ Ошибка отправки. Пожалуйста, попробуйте еще раз или свяжитесь с нами по телефону.', 'error');
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+async function sendToTelegram(formData) {
+    const botToken = '8342427582:AAFagpwwgdy3UGqPDZA8_W8bVHXUwL7RL6c';
+    const chatId = '552793585';
+    const message = `
+🆕 Новая заявка с сайта:
+
+👤 Имя: ${formData.name}
+📞 Телефон: ${formData.phone}
+📧 Email: ${formData.email}
+💬 Сообщение: ${formData.message || 'Не указано'}
+📅 Дата: ${formData.date}
+🌐 Страница: ${formData.page}
+    `.trim();
+
+    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+    
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text: message,
+            parse_mode: 'HTML'
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (!result.ok) {
+        throw new Error('Telegram API error');
+    }
+
+    return result;
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-message">${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+
+    if (!document.querySelector('#notification-styles')) {
+        const styles = document.createElement('style');
+        styles.id = 'notification-styles';
+        styles.textContent = `
+            .notification {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                max-width: 400px;
+                animation: slideInRight 0.3s ease;
+            }
+            .notification-success {
+                border-left: 4px solid #10b981;
+            }
+            .notification-error {
+                border-left: 4px solid #ef4444;
+            }
+            .notification-content {
+                padding: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .notification-message {
+                flex: 1;
+                margin-right: 10px;
+            }
+            .notification-close {
+                background: none;
+                border: none;
+                font-size: 18px;
+                cursor: pointer;
+                color: #6b7280;
+            }
+            .notification-close:hover {
+                color: #374151;
+            }
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(styles);
+    }
+
+    document.body.appendChild(notification);
+
+    notification.querySelector('.notification-close').addEventListener('click', () => {
+        notification.remove();
+    });
+
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.animation = 'slideInRight 0.3s ease reverse';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 5000);
+}
+
+document.getElementById('phone').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^\d+()-]/g, '');
+});
+
+document.getElementById('name').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^a-zA-Zа-яА-ЯёЁ\s-]/g, '');
+});
+</script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время.');
+            this.reset();
+        });
+    </script>
+        <script src="js/snowfall.js"></script>
+<script>
+    let defaultParams = {
+        count: "100", 
+        minRadius: "10", 
+        maxRadius: "30", 
+        minSpeed: "3", 
+        maxSpeed: "10", 
+        text: "❄", 
+        color: "#99ccff", 
+        zIndex: "1000" 
+    };
+
+    let snowfall = new Snowfall();
+
+    let form = document.getElementById("form");
+    let defaultButton = document.getElementById("default");
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        let newParams = {};
+        for (let input of form.elements) {
+            if (input.name) {
+                newParams[input.name] = input.value;
+            }
+        }
+
+        snowfall.destroy();
+        snowfall = new Snowfall(newParams);
+    });
+
+    defaultButton.addEventListener("click", () => {
+        snowfall.destroy();
+        snowfall = new Snowfall();
+        for (let input of form.elements) {
+            if (input.name) {
+                input.value = defaultParams[input.name];
+            }
+        }
+    });
+</script>
+
+    <script>
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'block';
+        
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+            
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 500);
+            
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-backdrop')) {
+                const modal = event.target.closest('.modal');
+                closeModal(modal.id);
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal.show');
+                openModals.forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
